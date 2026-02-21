@@ -1,0 +1,28 @@
+name: iOS CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Project
+        run: |
+          cd FamilyOS
+          xcodegen generate
+
+      - name: Run Unit Tests
+        run: |
+          cd FamilyOS
+          xcodebuild test \
+            -scheme FamilyOS \
+            -destination 'platform=iOS Simulator,name=iPhone 16'

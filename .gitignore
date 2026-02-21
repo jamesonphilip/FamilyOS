@@ -1,0 +1,10 @@
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Secrets
+App/Config/Secrets.xcconfig
+
+# Build artifacts
+.build/

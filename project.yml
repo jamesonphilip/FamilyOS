@@ -1,0 +1,45 @@
+name: FamilyOS
+options:
+  minimumXcodeGenVersion: 2.39.0
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.16.0
+settings:
+  base:
+    SWIFT_VERSION: 5.9
+    IPHONEOS_DEPLOYMENT_TARGET: 17.0
+targets:
+  FamilyOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Core
+      - path: Services
+      - path: Features
+    resources:
+      - path: Resources
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: FamilyOS
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Light
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSPhotoLibraryUsageDescription: FamilyOS needs photo access to add journal memories.
+        NSPhotoLibraryAddUsageDescription: FamilyOS saves edited media for journal entries.
+        NSCameraUsageDescription: FamilyOS can capture a photo for family memories.
+    dependencies:
+      - package: Supabase
+        product: Supabase
+  FamilyOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: FamilyOS
