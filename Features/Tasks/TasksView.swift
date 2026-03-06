@@ -73,6 +73,7 @@ struct TasksView: View {
                     .listStyle(.plain)
                 }
             }
+            .searchable(text: $viewModel.searchText, prompt: "Search tasks")
             .navigationTitle("Tasks")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

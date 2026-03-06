@@ -17,6 +17,7 @@ final class MedsViewModel: ObservableObject {
     @Published var logs: [MedicationLog] = []
 
     @Published var selectedMemberId: UUID?
+    @Published var searchText = ""
 
     @Published var showMedicationEditor = false
     @Published var showFamilyMemberEditor = false
@@ -46,14 +47,23 @@ final class MedsViewModel: ObservableObject {
     }
 
     var displayItems: [MedicationDisplayItem] {
-        let filtered = medications.filter { med in
+        let memberLookup = Dictionary(uniqueKeysWithValues: familyMembers.map { ($0.id, $0) })
+
+        var filtered = medications.filter { med in
             if let selectedMemberId {
                 return med.familyMemberId == selectedMemberId
             }
             return true
         }
 
-        let memberLookup = Dictionary(uniqueKeysWithValues: familyMembers.map { ($0.id, $0) })
+        if !searchText.isEmpty {
+            let query = searchText.lowercased()
+            filtered = filtered.filter { med in
+                med.name.lowercased().contains(query) ||
+                med.dosage.lowercased().contains(query) ||
+                (memberLookup[med.familyMemberId]?.name.lowercased().contains(query) ?? false)
+            }
+        }
 
         return filtered.map { medication in
             MedicationDisplayItem(

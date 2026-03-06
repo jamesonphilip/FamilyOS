@@ -12,7 +12,21 @@ final class JournalViewModel: ObservableObject {
     @Published var selectedImages: [UIImage] = []
     @Published var isSaving = false
     @Published var isLoading = false
+    @Published var isLoadingMore = false
+    @Published var hasMore = true
     @Published var errorMessage: String?
+    @Published var searchText = ""
+
+    private let pageSize = 25
+
+    var displayedEntries: [JournalEntry] {
+        guard !searchText.isEmpty else { return entries }
+        let query = searchText.lowercased()
+        return entries.filter { entry in
+            entry.note.lowercased().contains(query) ||
+            entry.taggedMemberIDs.contains { memberName(for: $0).lowercased().contains(query) }
+        }
+    }
 
     let user: AuthenticatedUser
     let household: Household
@@ -34,13 +48,38 @@ final class JournalViewModel: ObservableObject {
 
     func load() async {
         isLoading = true
+        hasMore = true
         defer { isLoading = false }
 
         do {
-            async let entriesTask = journalService.fetchEntries(householdId: household.id, limit: 50)
+            async let entriesTask = journalService.fetchEntries(
+                householdId: household.id,
+                limit: pageSize,
+                offset: 0
+            )
             async let membersTask = medicationService.fetchFamilyMembers(householdId: household.id)
-            entries = try await entriesTask
+            let fetched = try await entriesTask
+            entries = fetched
             familyMembers = try await membersTask
+            hasMore = fetched.count == pageSize
+        } catch {
+            errorMessage = AppError.from(error).localizedDescription
+        }
+    }
+
+    func loadMore() async {
+        guard !isLoadingMore, hasMore else { return }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+
+        do {
+            let fetched = try await journalService.fetchEntries(
+                householdId: household.id,
+                limit: pageSize,
+                offset: entries.count
+            )
+            entries.append(contentsOf: fetched)
+            hasMore = fetched.count == pageSize
         } catch {
             errorMessage = AppError.from(error).localizedDescription
         }

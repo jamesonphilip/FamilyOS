@@ -22,6 +22,7 @@ final class TasksViewModel: ObservableObject {
     @Published var familyMembers: [FamilyMember] = []
     @Published var filter: Filter = .all
     @Published var sortAscending = true
+    @Published var searchText = ""
 
     @Published var showEditor = false
     @Published var taskDraft = TaskDraft()
@@ -64,6 +65,15 @@ final class TasksViewModel: ObservableObject {
             }
         case .assignedToMe:
             result = result.filter { $0.createdBy == user.id }
+        }
+
+        if !searchText.isEmpty {
+            let query = searchText.lowercased()
+            result = result.filter {
+                $0.title.lowercased().contains(query) ||
+                ($0.notes?.lowercased().contains(query) ?? false) ||
+                assigneeName($0).lowercased().contains(query)
+            }
         }
 
         return result.sorted {

@@ -7,16 +7,20 @@ struct JournalView: View {
     var body: some View {
         NavigationStack {
             List {
-                if viewModel.entries.isEmpty {
+                if viewModel.displayedEntries.isEmpty {
                     ContentUnavailableView(
-                        "No memories yet",
+                        viewModel.searchText.isEmpty ? "No memories yet" : "No results",
                         systemImage: "book.closed",
-                        description: Text("Tap + to add your first journal entry.")
+                        description: Text(
+                            viewModel.searchText.isEmpty
+                                ? "Tap + to add your first journal entry."
+                                : "Try a different search term."
+                        )
                     )
                     .listRowSeparator(.hidden)
                 }
 
-                ForEach(viewModel.entries) { entry in
+                ForEach(viewModel.displayedEntries) { entry in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(entry.entryAt.formattedDayMonthTime())
                             .font(.caption)
@@ -58,8 +62,25 @@ struct JournalView: View {
                         }
                     }
                 }
+
+                if viewModel.hasMore && viewModel.searchText.isEmpty {
+                    HStack {
+                        Spacer()
+                        if viewModel.isLoadingMore {
+                            ProgressView()
+                        } else {
+                            Color.clear.frame(height: 1)
+                        }
+                        Spacer()
+                    }
+                    .listRowSeparator(.hidden)
+                    .onAppear {
+                        Task { await viewModel.loadMore() }
+                    }
+                }
             }
             .listStyle(.plain)
+            .searchable(text: $viewModel.searchText, prompt: "Search memories")
             .navigationTitle("Journal")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

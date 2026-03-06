@@ -9,6 +9,8 @@ final class AppContainer: ObservableObject {
     let medicationService: MedicationServicing
     let taskService: TaskServicing
     let notificationService: NotificationServicing
+    let remotePushService: RemotePushService?
+    let auditLogService: AuditLogServicing?
 
     init(
         authService: AuthServicing,
@@ -17,7 +19,9 @@ final class AppContainer: ObservableObject {
         journalService: JournalServicing,
         medicationService: MedicationServicing,
         taskService: TaskServicing,
-        notificationService: NotificationServicing
+        notificationService: NotificationServicing,
+        remotePushService: RemotePushService? = nil,
+        auditLogService: AuditLogServicing? = nil
     ) {
         self.authService = authService
         self.householdService = householdService
@@ -26,6 +30,8 @@ final class AppContainer: ObservableObject {
         self.medicationService = medicationService
         self.taskService = taskService
         self.notificationService = notificationService
+        self.remotePushService = remotePushService
+        self.auditLogService = auditLogService
     }
 
     static func live() throws -> AppContainer {
@@ -43,7 +49,9 @@ final class AppContainer: ObservableObject {
             journalService: SupabaseJournalService(provider: provider, imageCache: imageCache),
             medicationService: SupabaseMedicationService(provider: provider),
             taskService: SupabaseTaskService(provider: provider),
-            notificationService: LocalNotificationService()
+            notificationService: LocalNotificationService(),
+            remotePushService: RemotePushService(provider: provider),
+            auditLogService: SupabaseAuditLogService(provider: provider)
         )
     }
 }

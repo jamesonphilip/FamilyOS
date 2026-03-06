@@ -245,7 +245,11 @@ final class MockCalendarService: CalendarServicing {
 }
 
 final class MockJournalService: JournalServicing {
-    func fetchEntries(householdId: UUID, limit: Int) async throws -> [JournalEntry] { [] }
+    var entries: [JournalEntry] = []
+
+    func fetchEntries(householdId: UUID, limit: Int, offset: Int) async throws -> [JournalEntry] {
+        Array(entries.dropFirst(offset).prefix(limit))
+    }
 
     func createEntry(
         householdId: UUID,

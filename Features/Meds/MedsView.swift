@@ -96,6 +96,7 @@ struct MedsView: View {
                     }
                 }
             }
+            .searchable(text: $viewModel.searchText, prompt: "Search medications")
             .navigationTitle("Meds")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

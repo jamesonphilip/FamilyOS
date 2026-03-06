@@ -12,13 +12,13 @@ final class SupabaseJournalService: JournalServicing {
         self.imageCache = imageCache
     }
 
-    func fetchEntries(householdId: UUID, limit: Int) async throws -> [JournalEntry] {
+    func fetchEntries(householdId: UUID, limit: Int, offset: Int) async throws -> [JournalEntry] {
         try await provider.client.database
             .from(SupabaseTable.journalEntries)
             .select()
             .eq("household_id", value: householdId.uuidString)
             .order("entry_at", ascending: false)
-            .limit(limit)
+            .range(from: offset, to: offset + limit - 1)
             .execute()
             .value
     }
